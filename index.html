@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Musik - Enhanced</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #1e40af;
+      --secondary: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 1.5rem 1rem;
+      box-shadow: var(--shadow-lg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .header-subtitle {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      background: white;
+      padding: 0.5rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .tab {
+      flex: 1;
+      min-width: 100px;
+      padding: 0.75rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .tab:hover:not(.active) {
+      background: var(--bg);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .group-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .group-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .group-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .group-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .group-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      opacity: 0.95;
+    }
+
+    .group-info-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .group-info-label {
+      opacity: 0.8;
+      min-width: 80px;
+    }
+
+    .group-info-value {
+      font-weight: 600;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+      text-decoration: none;
+      color: white;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+
+    .btn-success:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-block {
+      width: 100%;
+      display: flex;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+    }
+
+    .input-group {
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.875rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .member-item {
+      background: var(--bg);
+      padding: 1rem;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s;
+    }
+
+    .member-item:hover {
+      background: #e2e8f0;
+    }
+
+    .member-info {
+      flex: 1;
+    }
+
+    .member-name {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      font-size: 0.95rem;
+    }
+
+    .member-details {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .member-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .member-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .attendance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .attendance-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      transition: all 0.3s;
+    }
+
+    .attendance-card.present {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .attendance-name {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .attendance-status {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 0.75rem;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.3s;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.3s;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-light);
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s;
+    }
+
+    .close-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-light);
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    .empty-state-text {
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .alert-info {
+      background: #dbeafe;
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border-left: 4px solid #f59e0b;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0.75rem;
+      }
+
+      .group-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .attendance-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-content {
+        padding: 1.5rem;
+      }
+
+      .member-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .member-actions {
+        width: 100%;
+      }
+
+      .member-actions button {
+        flex: 1;
+      }
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .search-box input {
+      padding-left: 2.5rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎵 Absensi Musik</h1>
+    <div class="header-subtitle">Sistem Manajemen Absensi Enhanced</div>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="app.switchTab('beranda')">🏠 Beranda</button>
+      <button class="tab" onclick="app.switchTab('grup')">👥 Kelola Grup</button>
+      <button class="tab" onclick="app.switchTab('absensi')">✓ Absensi</button>
+      <button class="tab" onclick="app.switchTab('laporan')">📊 Laporan</button>
+    </div>
+
+    <!-- Beranda -->
+    <div id="view-beranda" class="view active">
+      <div id="group-list" class="group-grid"></div>
+      <div id="no-groups" class="empty-state" style="display: none;">
+        <div class="empty-state-icon">📁</div>
+        <div class="empty-state-text">Belum ada grup. Silakan tambah grup baru.</div>
+        <button class="btn btn-primary" onclick="app.switchTab('grup')">+ Tambah Grup</button>
+      </div>
+    </div>
+
+    <!-- Kelola Grup -->
+    <div id="view-grup" class="view">
+      <div class="card">
+        <h2 style="margin-bottom: 1rem;">Tambah Grup Baru</h2>
+        <form id="form-add-group">
+          <div class="input-group">
+            <label>Nama Grup *</label>
+            <input type="text" id="group-name" required placeholder="Contoh: GOR, Drumband, dll">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">+ Tambah Grup</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom: 1rem;">Daftar Grup</h2>
+        <div id="group-manage-list"></div>
+      </div>
+    </div>
+
+    <!-- Absensi -->
+    <div id="view-absensi" class="view">
+      <div class="card">
+        <div class="input-group">
+          <label>Pilih Grup</label>
+          <select id="attendance-group"></select>
+        </div>
+        <div class="input-group">
+          <label>Tanggal Absensi</label>
+          <input type="date" id="attendance-date" required>
+        </div>
+      </div>
+
+      <div id="attendance-container"></div>
+    </div>
+
+    <!-- Laporan -->
+    <div id="view-laporan" class="view">
+      <div class="card">
+        <div class="input-group">
+          <label>Pilih Grup</label>
+          <select id="report-group"></select>
+        </div>
+        <div class="input-group">
+          <label>Periode</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <input type="date" id="report-start">
+            <input type="date" id="report-end">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="app.generateReport()">📊 Tampilkan Laporan</button>
+      </div>
+
+      <div id="report-container"></div>
+    </div>
+  </div>
+
+  <!-- Modal Group Detail -->
+  <div id="modal-group" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Detail Grup: <span id="modal-group-name"></span></h2>
+        <button class="close-btn" onclick="app.closeModal('modal-group')">×</button>
+      </div>
+
+      <div class="card" style="margin-bottom: 1rem;">
+        <h3 style="margin-bottom: 1rem;">Tambah Anggota</h3>
+        <form id="form-add-member">
+          <div class="input-group">
+            <label>Nama Lengkap *</label>
+            <input type="text" id="member-name" required placeholder="Nama anggota">
+          </div>
+          <div class="input-group">
+            <label>Jabatan</label>
+            <select id="member-position">
+              <option value="Anggota">Anggota</option>
+              <option value="Ketua">Ketua</option>
+              <option value="Wakil Ketua">Wakil Ketua</option>
+              <option value="Sekretaris 1">Sekretaris 1</option>
+              <option value="Sekretaris 2">Sekretaris 2</option>
+              <option value="Bendahara">Bendahara</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Status</label>
+            <select id="member-status">
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Alumni">Alumni</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Angkatan</label>
+            <input type="number" id="member-year" placeholder="2024" min="2000" max="2100">
+          </div>
+          <button type="submit" class="btn btn-success btn-block">+ Tambah Anggota</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Daftar Anggota</h3>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-member" placeholder="Cari anggota...">
+        </div>
+        <div id="member-list" class="member-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Member -->
+  <div id="modal-edit-member" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Anggota</h2>
+        <button class="close-btn" onclick="app.closeModal('modal-edit-member')">×</button>
+      </div>
+
+      <form id="form-edit-member">
+        <input type="hidden" id="edit-member-id">
+        <input type="hidden" id="edit-group-id">
+        
+        <div class="input-group">
+          <label>Nama Lengkap *</label>
+          <input type="text" id="edit-member-name" required>
+        </div>
+        <div class="input-group">
+          <label>Jabatan</label>
+          <select id="edit-member-position">
+            <option value="Anggota">Anggota</option>
+            <option value="Ketua">Ketua</option>
+            <option value="Wakil Ketua">Wakil Ketua</option>
+            <option value="Sekretaris 1">Sekretaris 1</option>
+            <option value="Sekretaris 2">Sekretaris 2</option>
+            <option value="Bendahara">Bendahara</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Status</label>
+          <select id="edit-member-status">
+            <option value="Aktif">Aktif</option>
+            <option value="Cuti">Cuti</option>
+            <option value="Alumni">Alumni</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Angkatan</label>
+          <input type="number" id="edit-member-year" min="2000" max="2100">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" onclick="app.closeModal('modal-edit-member')" style="flex: 1;">Batal</button>
+          <button type="submit" class="btn btn-success" style="flex: 1;">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const app = {
+      data: {
+        groups: [],
+        members: [],
+        attendance: []
+      },
+      currentGroupId: null,
+
+      init() {
+        this.loadData();
+        this.setupEventListeners();
+        this.render();
+        
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('attendance-date').value = today;
+        document.getElementById('report-end').value = today;
+        
+        // Set report start date to 30 days ago
+        const monthAgo = new Date();
+        monthAgo.setDate(monthAgo.getDate() - 30);
+        document.getElementById('report-start').value = monthAgo.toISOString().split('T')[0];
+
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(console.error);
+        }
+      },
+
+      loadData() {
+        try {
+          const saved = localStorage.getItem('absensiMusikData');
+          if (saved) {
+            this.data = JSON.parse(saved);
+          }
+        } catch (e) {
+          console.error('Error loading data:', e);
+        }
+      },
+
+      saveData() {
+        try {
+          localStorage.setItem('absensiMusikData', JSON.stringify(this.data));
+        } catch (e) {
+          console.error('Error saving data:', e);
+          alert('Gagal menyimpan data. Pastikan storage browser tidak penuh.');
+        }
+      },
+
+      setupEventListeners() {
+        // Add group
+        document.getElementById('form-add-group').addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.addGroup();
+        });
+
+        // Add member
+        document.getElementById('form-add-member').addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.addMember();
+        });
+
+        // Edit member
+        document.getElementById('form-edit-member').addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.updateMember();
+        });
+
+        // Search member
+        document.getElementById('search-member').addEventListener('input', (e) => {
+          this.filterMembers(e.target.value);
+        });
+
+        // Attendance group change
+        document.getElementById('attendance-group').addEventListener('change', () => {
+          this.renderAttendance();
+        });
+
+        // Attendance date change
+        document.getElementById('attendance-date').addEventListener('change', () => {
+          this.renderAttendance();
+        });
+      },
+
+      switchTab(tab) {
+        // Update tabs
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Update views
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${tab}`).classList.add('active');
+
+        // Render specific views
+        if (tab === 'beranda') this.renderHome();
+        if (tab === 'grup') this.renderGroupManage();
+        if (tab === 'absensi') this.renderAttendance();
+        if (tab === 'laporan') this.renderReport();
+      },
+
+      // === GROUP MANAGEMENT ===
+      addGroup() {
+        const name = document.getElementById('group-name').value.trim();
+        if (!name) return;
+
+        const group = {
+          id: Date.now().toString(),
+          name: name,
+          createdAt: new Date().toISOString()
+        };
+
+        this.data.groups.push(group);
+        this.saveData();
+        this.render();
+        
+        document.getElementById('form-add-group').reset();
+        this.showAlert('success', '✓ Grup berhasil ditambahkan!');
+      },
+
+      deleteGroup(groupId) {
+        if (!confirm('Yakin ingin menghapus grup ini? Semua data anggota dan absensi akan ikut terhapus.')) {
+          return;
+        }
+
+        this.data.groups = this.data.groups.filter(g => g.id !== groupId);
+        this.data.members = this.data.members.filter(m => m.groupId !== groupId);
+        this.data.attendance = this.data.attendance.filter(a => a.groupId !== groupId);
+        
+        this.saveData();
+        this.render();
+        this.showAlert('success', '✓ Grup berhasil dihapus!');
+      },
+
+      openGroupDetail(groupId) {
+        this.currentGroupId = groupId;
+        const group = this.data.groups.find(g => g.id === groupId);
+        if (!group) return;
+
+        document.getElementById('modal-group-name').textContent = group.name;
+        this.renderMemberList(groupId);
+        this.openModal('modal-group');
+      },
+
+      // === MEMBER MANAGEMENT ===
+      addMember() {
+        if (!this.currentGroupId) return;
+
+        const member = {
+          id: Date.now().toString(),
+          groupId: this.currentGroupId,
+          name: document.getElementById('member-name').value.trim(),
+          position: document.getElementById('member-position').value,
+          status: document.getElementById('member-status').value,
+          year: document.getElementById('member-year').value || null,
+          createdAt: new Date().toISOString()
+        };
+
+        if (!member.name) {
+          alert('Nama anggota harus diisi!');
+          return;
+        }
+
+        this.data.members.push(member);
+        this.saveData();
+        this.renderMemberList(this.currentGroupId);
+        this.renderHome();
+        
+        document.getElementById('form-add-member').reset();
+        this.showAlert('success', '✓ Anggota berhasil ditambahkan!');
+      },
+
+      openEditMember(memberId) {
+        const member = this.data.members.find(m => m.id === memberId);
+        if (!member) return;
+
+        document.getElementById('edit-member-id').value = member.id;
+        document.getElementById('edit-group-id').value = member.groupId;
+        document.getElementById('edit-member-name').value = member.name;
+        document.getElementById('edit-member-position').value = member.position;
+        document.getElementById('edit-member-status').value = member.status;
+        document.getElementById('edit-member-year').value = member.year || '';
+
+        this.closeModal('modal-group');
+        this.openModal('modal-edit-member');
+      },
+
+      updateMember() {
+        const memberId = document.getElementById('edit-member-id').value;
+        const groupId = document.getElementById('edit-group-id').value;
+        const member = this.data.members.find(m => m.id === memberId);
+        
+        if (!member) return;
+
+        member.name = document.getElementById('edit-member-name').value.trim();
+        member.position = document.getElementById('edit-member-position').value;
+        member.status = document.getElementById('edit-member-status').value;
+        member.year = document.getElementById('edit-member-year').value || null;
+
+        this.saveData();
+        this.closeModal('modal-edit-member');
+        this.openGroupDetail(groupId);
+        this.renderHome();
+        
+        this.showAlert('success', '✓ Data anggota berhasil diperbarui!');
+      },
+
+      deleteMember(memberId, groupId) {
+        if (!confirm('Yakin ingin menghapus anggota ini? Semua data absensi akan ikut terhapus.')) {
+          return;
+        }
+
+        this.data.members = this.data.members.filter(m => m.id !== memberId);
+        this.data.attendance = this.data.attendance.filter(a => a.memberId !== memberId);
+        
+        this.saveData();
+        this.renderMemberList(groupId);
+        this.renderHome();
+        this.showAlert('success', '✓ Anggota berhasil dihapus!');
+      },
+
+      filterMembers(query) {
+        if (!this.currentGroupId) return;
+        
+        const members = this.data.members.filter(m => 
+          m.groupId === this.currentGroupId &&
+          m.name.toLowerCase().includes(query.toLowerCase())
+        );
+        
+        this.renderMemberList(this.currentGroupId, members);
+      },
+
+      // === ATTENDANCE ===
+      markAttendance(memberId) {
+        const groupId = document.getElementById('attendance-group').value;
+        const date = document.getElementById('attendance-date').value;
+
+        if (!groupId || !date) {
+          alert('Pilih grup dan tanggal terlebih dahulu!');
+          return;
+        }
+
+        // Check if already attended on this date
+        const existing = this.data.attendance.find(a => 
+          a.memberId === memberId && 
+          a.date === date && 
+          a.groupId === groupId
+        );
+
+        if (existing) {
+          alert('Anggota sudah absen pada tanggal ini!');
+          return;
+        }
+
+        const attendance = {
+          id: Date.now().toString(),
+          memberId: memberId,
+          groupId: groupId,
+          date: date,
+          timestamp: new Date().toISOString()
+        };
+
+        this.data.attendance.push(attendance);
+        this.saveData();
+        this.renderAttendance();
+        this.renderHome();
+      },
+
+      hasAttended(memberId, date, groupId) {
+        return this.data.attendance.some(a => 
+          a.memberId === memberId && 
+          a.date === date && 
+          a.groupId === groupId
+        );
+      },
+
+      getLastAttendanceDate(groupId) {
+        const groupAttendance = this.data.attendance
+          .filter(a => a.groupId === groupId)
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        if (groupAttendance.length === 0) return null;
+        
+        return groupAttendance[0].date;
+      },
+
+      getGroupInfo(groupId) {
+        const members = this.data.members.filter(m => m.groupId === groupId);
+        const ketua = members.find(m => m.position === 'Ketua');
+        const sekretaris = members.find(m => m.position === 'Sekretaris 1' || m.position === 'Sekretaris 2');
+        const lastDate = this.getLastAttendanceDate(groupId);
+
+        return {
+          totalMembers: members.length,
+          ketua: ketua ? ketua.name : '-',
+          sekretaris: sekretaris ? sekretaris.name : '-',
+          lastAttendance: lastDate ? this.formatDate(lastDate) : 'Belum ada absensi'
+        };
+      },
+
+      // === REPORTING ===
+      generateReport() {
+        const groupId = document.getElementById('report-group').value;
+        const startDate = document.getElementById('report-start').value;
+        const endDate = document.getElementById('report-end').value;
+
+        if (!groupId || !startDate || !endDate) {
+          alert('Pilih grup dan periode laporan!');
+          return;
+        }
+
+        const group = this.data.groups.find(g => g.id === groupId);
+        const members = this.data.members.filter(m => m.groupId === groupId);
+        
+        const attendance = this.data.attendance.filter(a => 
+          a.groupId === groupId &&
+          a.date >= startDate &&
+          a.date <= endDate
+        );
+
+        // Calculate attendance stats
+        const memberStats = members.map(member => {
+          const memberAttendance = attendance.filter(a => a.memberId === member.id);
+          return {
+            name: member.name,
+            position: member.position,
+            status: member.status,
+            totalAttendance: memberAttendance.length,
+            dates: memberAttendance.map(a => a.date).sort()
+          };
+        });
+
+        memberStats.sort((a, b) => b.totalAttendance - a.totalAttendance);
+
+        // Render report
+        const container = document.getElementById('report-container');
+        
+        let html = `
+          <div class="card">
+            <h2 style="margin-bottom: 1rem;">📊 Laporan Absensi: ${group.name}</h2>
+            <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+              Periode: ${this.formatDate(startDate)} - ${this.formatDate(endDate)}
+            </p>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value">${members.length}</div>
+                <div class="stat-label">Total Anggota</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${attendance.length}</div>
+                <div class="stat-label">Total Kehadiran</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${Math.round((attendance.length / (members.length || 1)) * 10) / 10}</div>
+                <div class="stat-label">Rata-rata per Anggota</div>
+              </div>
+            </div>
+
+            <h3 style="margin-bottom: 1rem;">Detail per Anggota</h3>
+            <div class="member-list">
+        `;
+
+        memberStats.forEach(stat => {
+          html += `
+            <div class="member-item">
+              <div class="member-info">
+                <div class="member-name">${stat.name}</div>
+                <div class="member-details">
+                  <span class="member-badge">${stat.position}</span>
+                  <span>${stat.status}</span>
+                  <span>Hadir: ${stat.totalAttendance}x</span>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `
+            </div>
+          </div>
+        `;
+
+        container.innerHTML = html;
+      },
+
+      // === RENDERING ===
+      render() {
+        this.renderHome();
+        this.renderGroupManage();
+        this.populateGroupSelects();
+      },
+
+      renderHome() {
+        const container = document.getElementById('group-list');
+        const emptyState = document.getElementById('no-groups');
+
+        if (this.data.groups.length === 0) {
+          container.innerHTML = '';
+          emptyState.style.display = 'block';
+          return;
+        }
+
+        emptyState.style.display = 'none';
+        
+        let html = '';
+        this.data.groups.forEach(group => {
+          const info = this.getGroupInfo(group.id);
+          
+          html += `
+            <div class="group-card" onclick="app.openGroupDetail('${group.id}')">
+              <h3>${group.name}</h3>
+              <div class="group-info">
+                <div class="group-info-row">
+                  <span class="group-info-label">👥 Anggota:</span>
+                  <span class="group-info-value">${info.totalMembers} orang</span>
+                </div>
+                <div class="group-info-row">
+                  <span class="group-info-label">👤 Ketua:</span>
+                  <span class="group-info-value">${info.ketua}</span>
+                </div>
+                ${group.name.toUpperCase() === 'GOR' ? `
+                  <div class="group-info-row">
+                    <span class="group-info-label">📝 Sekretaris:</span>
+                    <span class="group-info-value">${info.sekretaris}</span>
+                  </div>
+                ` : ''}
+                <div class="group-info-row">
+                  <span class="group-info-label">📅 Absen terakhir:</span>
+                  <span class="group-info-value">${info.lastAttendance}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+      },
+
+      renderGroupManage() {
+        const container = document.getElementById('group-manage-list');
+        
+        if (this.data.groups.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-light); text-align: center;">Belum ada grup.</p>';
+          return;
+        }
+
+        let html = '<div class="member-list">';
+        this.data.groups.forEach(group => {
+          const memberCount = this.data.members.filter(m => m.groupId === group.id).length;
+          
+          html += `
+            <div class="member-item">
+              <div class="member-info">
+                <div class="member-name">${group.name}</div>
+                <div class="member-details">
+                  <span>${memberCount} anggota</span>
+                </div>
+              </div>
+              <div class="member-actions">
+                <button class="btn btn-primary btn-sm" onclick="app.openGroupDetail('${group.id}')">
+                  Detail
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="app.deleteGroup('${group.id}')">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+
+        container.innerHTML = html;
+      },
+
+      renderMemberList(groupId, filteredMembers = null) {
+        const container = document.getElementById('member-list');
+        const members = filteredMembers || this.data.members.filter(m => m.groupId === groupId);
+
+        if (members.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-light); text-align: center;">Belum ada anggota.</p>';
+          return;
+        }
+
+        let html = '';
+        members.forEach(member => {
+          html += `
+            <div class="member-item">
+              <div class="member-info">
+                <div class="member-name">${member.name}</div>
+                <div class="member-details">
+                  <span class="member-badge">${member.position}</span>
+                  <span>${member.status}</span>
+                  ${member.year ? `<span>Angkatan ${member.year}</span>` : ''}
+                </div>
+              </div>
+              <div class="member-actions">
+                <button class="btn btn-primary btn-sm" onclick="app.openEditMember('${member.id}')">
+                  Edit
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="app.deleteMember('${member.id}', '${groupId}')">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+      },
+
+      renderAttendance() {
+        const groupId = document.getElementById('attendance-group').value;
+        const date = document.getElementById('attendance-date').value;
+        const container = document.getElementById('attendance-container');
+
+        if (!groupId || !date) {
+          container.innerHTML = '<div class="alert alert-info">Pilih grup dan tanggal untuk memulai absensi.</div>';
+          return;
+        }
+
+        const members = this.data.members.filter(m => m.groupId === groupId);
+
+        if (members.length === 0) {
+          container.innerHTML = '<div class="alert alert-warning">Grup ini belum memiliki anggota.</div>';
+          return;
+        }
+
+        let html = '<div class="attendance-grid">';
+        
+        members.forEach(member => {
+          const hasAttended = this.hasAttended(member.id, date, groupId);
+          
+          html += `
+            <div class="attendance-card ${hasAttended ? 'present' : ''}">
+              <div class="attendance-name">${member.name}</div>
+              <div class="attendance-status">
+                ${member.position} • ${member.status}
+                ${member.year ? ` • ${member.year}` : ''}
+              </div>
+              <button 
+                class="btn btn-success btn-block btn-sm" 
+                onclick="app.markAttendance('${member.id}')"
+                ${hasAttended ? 'disabled' : ''}
+              >
+                ${hasAttended ? '✓ Sudah Absen' : 'Tandai Hadir'}
+              </button>
+            </div>
+          `;
+        });
+
+        html += '</div>';
+        container.innerHTML = html;
+      },
+
+      renderReport() {
+        document.getElementById('report-container').innerHTML = '<div class="alert alert-info">Pilih grup dan periode, lalu klik "Tampilkan Laporan".</div>';
+      },
+
+      populateGroupSelects() {
+        const selects = [
+          document.getElementById('attendance-group'),
+          document.getElementById('report-group')
+        ];
+
+        selects.forEach(select => {
+          const currentValue = select.value;
+          select.innerHTML = '<option value="">-- Pilih Grup --</option>';
+          
+          this.data.groups.forEach(group => {
+            const option = document.createElement('option');
+            option.value = group.id;
+            option.textContent = group.name;
+            select.appendChild(option);
+          });
+
+          if (currentValue) {
+            select.value = currentValue;
+          } else if (this.data.groups.length > 0) {
+            select.value = this.data.groups[0].id;
+          }
+        });
+      },
+
+      // === UTILITIES ===
+      openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+      },
+
+      closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+      },
+
+      formatDate(dateStr) {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('id-ID', { 
+          day: 'numeric', 
+          month: 'long', 
+          year: 'numeric' 
+        });
+      },
+
+      showAlert(type, message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.textContent = message;
+        alertDiv.style.position = 'fixed';
+        alertDiv.style.top = '80px';
+        alertDiv.style.left = '50%';
+        alertDiv.style.transform = 'translateX(-50%)';
+        alertDiv.style.zIndex = '9999';
+        alertDiv.style.minWidth = '300px';
+        alertDiv.style.maxWidth = '90%';
+        
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+          alertDiv.remove();
+        }, 3000);
+      }
+    };
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>

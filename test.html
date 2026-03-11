@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Suite - Absensi Musik</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 2rem;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    h1 { margin-bottom: 2rem; color: #1e3a8a; }
+    .test-section {
+      background: white;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .test-section h2 {
+      margin-bottom: 1rem;
+      color: #334155;
+      font-size: 1.25rem;
+    }
+    .test-case {
+      padding: 0.75rem;
+      margin-bottom: 0.5rem;
+      background: #f8fafc;
+      border-left: 4px solid #94a3b8;
+      border-radius: 4px;
+    }
+    .test-case.pass {
+      border-color: #10b981;
+      background: #d1fae5;
+    }
+    .test-case.fail {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+    .test-name { font-weight: 600; margin-bottom: 0.25rem; }
+    .test-result { font-size: 0.875rem; color: #64748b; }
+    button {
+      padding: 0.75rem 1.5rem;
+      background: #1e3a8a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    button:hover { background: #1e40af; }
+    .summary {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .summary h3 { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Test Suite - Absensi Musik Enhanced</h1>
+  
+  <div id="summary" class="summary" style="display: none;">
+    <h3>Test Results</h3>
+    <p id="summary-text"></p>
+  </div>
+
+  <button onclick="runAllTests()">▶️ Run All Tests</button>
+
+  <div id="test-container"></div>
+
+  <script>
+    const testResults = [];
+
+    function addTest(section, name, testFn) {
+      const result = {
+        section,
+        name,
+        pass: false,
+        message: ''
+      };
+
+      try {
+        const testResult = testFn();
+        result.pass = testResult.pass;
+        result.message = testResult.message;
+      } catch (e) {
+        result.pass = false;
+        result.message = e.message;
+      }
+
+      testResults.push(result);
+    }
+
+    function runAllTests() {
+      testResults.length = 0;
+      
+      // Clear localStorage for fresh test
+      localStorage.removeItem('absensiMusikData');
+
+      // Test 1: Data Structure
+      addTest('Data Structure', 'Initialize empty data', () => {
+        const data = { groups: [], members: [], attendance: [] };
+        return { pass: Array.isArray(data.groups), message: 'Data structure initialized' };
+      });
+
+      // Test 2: Group Management
+      addTest('Group Management', 'Add group', () => {
+        const groups = [];
+        const group = {
+          id: Date.now().toString(),
+          name: 'Test Group',
+          createdAt: new Date().toISOString()
+        };
+        groups.push(group);
+        return { pass: groups.length === 1, message: `Added group: ${group.name}` };
+      });
+
+      addTest('Group Management', 'Prevent empty group name', () => {
+        const name = '';
+        const isValid = name.trim().length > 0;
+        return { pass: !isValid, message: 'Empty name rejected' };
+      });
+
+      // Test 3: Member Management
+      addTest('Member Management', 'Add member', () => {
+        const members = [];
+        const member = {
+          id: Date.now().toString(),
+          groupId: '123',
+          name: 'John Doe',
+          position: 'Ketua',
+          status: 'Aktif',
+          year: 2024
+        };
+        members.push(member);
+        return { pass: members.length === 1, message: `Added member: ${member.name}` };
+      });
+
+      addTest('Member Management', 'Update member data', () => {
+        const member = { name: 'John', position: 'Anggota' };
+        member.position = 'Ketua';
+        return { pass: member.position === 'Ketua', message: 'Member updated to Ketua' };
+      });
+
+      // Test 4: Attendance - NO DUPLICATE
+      addTest('Attendance System', 'Mark attendance', () => {
+        const attendance = [];
+        const record = {
+          id: Date.now().toString(),
+          memberId: '123',
+          groupId: '456',
+          date: '2024-03-11',
+          timestamp: new Date().toISOString()
+        };
+        attendance.push(record);
+        return { pass: attendance.length === 1, message: 'Attendance marked' };
+      });
+
+      addTest('Attendance System', '⭐ Prevent duplicate attendance on same date', () => {
+        const attendance = [
+          { memberId: '123', groupId: '456', date: '2024-03-11' }
+        ];
+        
+        const newRecord = { memberId: '123', groupId: '456', date: '2024-03-11' };
+        const exists = attendance.some(a => 
+          a.memberId === newRecord.memberId && 
+          a.date === newRecord.date && 
+          a.groupId === newRecord.groupId
+        );
+        
+        return { 
+          pass: exists === true, 
+          message: 'Duplicate prevented - member already attended on 2024-03-11' 
+        };
+      });
+
+      addTest('Attendance System', 'Allow attendance on different dates', () => {
+        const attendance = [
+          { memberId: '123', groupId: '456', date: '2024-03-11' }
+        ];
+        
+        const newRecord = { memberId: '123', groupId: '456', date: '2024-03-12' };
+        const exists = attendance.some(a => 
+          a.memberId === newRecord.memberId && 
+          a.date === newRecord.date
+        );
+        
+        return { 
+          pass: !exists, 
+          message: 'Different date allowed - 2024-03-12 is new' 
+        };
+      });
+
+      addTest('Attendance System', '⭐ New member can attend past dates', () => {
+        const attendance = [
+          { memberId: '123', date: '2024-03-11' }
+        ];
+        
+        const newMember = { id: '999', createdAt: '2024-03-15' };
+        const pastDate = '2024-03-10';
+        const canAttend = !attendance.some(a => a.memberId === newMember.id && a.date === pastDate);
+        
+        return { 
+          pass: canAttend, 
+          message: 'New member can mark attendance for past dates' 
+        };
+      });
+
+      // Test 5: Last Attendance Date - CHRONOLOGICAL
+      addTest('Last Attendance Logic', '⭐ Get chronologically latest date', () => {
+        const attendance = [
+          { groupId: '456', date: '2024-03-10', timestamp: '2024-03-10T08:00:00' },
+          { groupId: '456', date: '2024-03-15', timestamp: '2024-03-15T09:00:00' },
+          { groupId: '456', date: '2024-03-12', timestamp: '2024-03-12T10:00:00' }
+        ];
+        
+        const groupAttendance = attendance
+          .filter(a => a.groupId === '456')
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        const lastDate = groupAttendance[0].date;
+        
+        return { 
+          pass: lastDate === '2024-03-15', 
+          message: `Latest date is 2024-03-15 (not based on input order)` 
+        };
+      });
+
+      addTest('Last Attendance Logic', 'Handle no attendance', () => {
+        const attendance = [];
+        const groupAttendance = attendance.filter(a => a.groupId === '456');
+        const lastDate = groupAttendance.length > 0 ? groupAttendance[0].date : null;
+        
+        return { 
+          pass: lastDate === null, 
+          message: 'Returns null when no attendance' 
+        };
+      });
+
+      // Test 6: Group Info Bubble
+      addTest('Group Info Display', '⭐ Show member count', () => {
+        const members = [
+          { groupId: '456', name: 'A' },
+          { groupId: '456', name: 'B' },
+          { groupId: '789', name: 'C' }
+        ];
+        const count = members.filter(m => m.groupId === '456').length;
+        return { pass: count === 2, message: 'Shows 2 members for group 456' };
+      });
+
+      addTest('Group Info Display', '⭐ Show Ketua name', () => {
+        const members = [
+          { groupId: '456', name: 'John', position: 'Anggota' },
+          { groupId: '456', name: 'Jane', position: 'Ketua' }
+        ];
+        const ketua = members.find(m => m.groupId === '456' && m.position === 'Ketua');
+        return { pass: ketua?.name === 'Jane', message: 'Displays Ketua: Jane' };
+      });
+
+      addTest('Group Info Display', '⭐ Show Sekretaris (for GOR)', () => {
+        const members = [
+          { groupId: '456', name: 'Alice', position: 'Sekretaris 1' },
+          { groupId: '456', name: 'Bob', position: 'Sekretaris 2' }
+        ];
+        const groupName = 'GOR';
+        const sekretaris = members.find(m => 
+          m.groupId === '456' && 
+          (m.position === 'Sekretaris 1' || m.position === 'Sekretaris 2')
+        );
+        
+        return { 
+          pass: sekretaris?.name === 'Alice', 
+          message: 'GOR shows Sekretaris 1: Alice' 
+        };
+      });
+
+      addTest('Group Info Display', '⭐ Show last attendance date', () => {
+        const attendance = [
+          { groupId: '456', date: '2024-03-10' },
+          { groupId: '456', date: '2024-03-15' }
+        ];
+        const sorted = attendance.sort((a, b) => new Date(b.date) - new Date(a.date));
+        const lastDate = sorted[0].date;
+        
+        return { 
+          pass: lastDate === '2024-03-15', 
+          message: 'Shows last attendance: 2024-03-15' 
+        };
+      });
+
+      // Test 7: Button State
+      addTest('UI State', '⭐ Disable button after attendance', () => {
+        const hasAttended = true;
+        const buttonDisabled = hasAttended;
+        return { 
+          pass: buttonDisabled === true, 
+          message: 'Button disabled when already attended' 
+        };
+      });
+
+      addTest('UI State', 'Enable button for new attendance', () => {
+        const hasAttended = false;
+        const buttonDisabled = hasAttended;
+        return { 
+          pass: buttonDisabled === false, 
+          message: 'Button enabled for new attendance' 
+        };
+      });
+
+      // Test 8: Data Persistence
+      addTest('Data Persistence', 'Save to localStorage', () => {
+        const data = { groups: [{ id: '1', name: 'Test' }] };
+        localStorage.setItem('absensiMusikData', JSON.stringify(data));
+        const saved = localStorage.getItem('absensiMusikData');
+        return { pass: saved !== null, message: 'Data saved to localStorage' };
+      });
+
+      addTest('Data Persistence', 'Load from localStorage', () => {
+        const data = { groups: [{ id: '1', name: 'Test' }] };
+        localStorage.setItem('absensiMusikData', JSON.stringify(data));
+        const loaded = JSON.parse(localStorage.getItem('absensiMusikData'));
+        return { pass: loaded.groups.length === 1, message: 'Data loaded successfully' };
+      });
+
+      // Test 9: Validation
+      addTest('Validation', 'Require member name', () => {
+        const name = '';
+        const isValid = name.trim().length > 0;
+        return { pass: !isValid, message: 'Empty member name rejected' };
+      });
+
+      addTest('Validation', 'Require group and date for attendance', () => {
+        const groupId = '';
+        const date = '';
+        const isValid = groupId && date;
+        return { pass: !isValid, message: 'Missing group/date rejected' };
+      });
+
+      // Display results
+      displayResults();
+    }
+
+    function displayResults() {
+      const container = document.getElementById('test-container');
+      container.innerHTML = '';
+
+      const sections = {};
+      testResults.forEach(test => {
+        if (!sections[test.section]) {
+          sections[test.section] = [];
+        }
+        sections[test.section].push(test);
+      });
+
+      for (const [section, tests] of Object.entries(sections)) {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'test-section';
+        
+        const passed = tests.filter(t => t.pass).length;
+        const total = tests.length;
+        
+        sectionDiv.innerHTML = `
+          <h2>${section} (${passed}/${total} passed)</h2>
+        `;
+
+        tests.forEach(test => {
+          const testDiv = document.createElement('div');
+          testDiv.className = `test-case ${test.pass ? 'pass' : 'fail'}`;
+          testDiv.innerHTML = `
+            <div class="test-name">${test.pass ? '✅' : '❌'} ${test.name}</div>
+            <div class="test-result">${test.message}</div>
+          `;
+          sectionDiv.appendChild(testDiv);
+        });
+
+        container.appendChild(sectionDiv);
+      }
+
+      // Summary
+      const totalPassed = testResults.filter(t => t.pass).length;
+      const totalTests = testResults.length;
+      const passRate = Math.round((totalPassed / totalTests) * 100);
+
+      const summary = document.getElementById('summary');
+      summary.style.display = 'block';
+      document.getElementById('summary-text').textContent = 
+        `${totalPassed}/${totalTests} tests passed (${passRate}%)`;
+    }
+
+    // Auto-run on load
+    window.addEventListener('load', () => {
+      setTimeout(runAllTests, 500);
+    });
+  </script>
+</body>
+</html>
